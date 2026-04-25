@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* CSS completamente reescrito para un diseño moderno */
+    :root {
+      --primary-color: #0b74de;
+      --danger-color: #e53935;
+      --success-color: #388e3c;
+      --warning-color: #f57c00;
+      --background-color: #f4f7fa;
+      --card-background: #ffffff;
+      --text-color: #212529;
+      --muted-text-color: #6c757d;
+      --border-color: #dee2e6;
+      --font-family: 'Inter', sans-serif;
+      --box-shadow: 0 4px
+      6px rgba(0, 0, 0, 0.05);
+      --border-radius: 8px;
+    }
+    html { box-sizing: border-box; font-size: 16px; }
+    *, *:before, *:after { box-sizing: inherit; }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--background-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .main-container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      display: flex; align-items: center; margin-bottom: 24px;
+      background: var(--card-background); padding: 12px 20px;
+      border-radius: var(--border-radius); box-shadow: var(--box-shadow);
+      border: 1px solid var(--border-color);
+    }
+    header h2 { margin: 0; font-size: 1.25rem; font-weight: 600; flex-grow: 1; }
+    .nav-tabs { display: flex; gap: 8px; }
+    .navbtn {
+      padding: 10px 16px; border-radius: 6px; border: 1px solid transparent; cursor: pointer;
+      background: transparent; color: var(--muted-text-color); font-weight: 500;
+      transition: all 0.2s ease-in-out;
+    }
+    .navbtn:hover { background: #e9ecef; color: var(--text-color); }
+    .navbtn.active { background: var(--primary-color); color: #fff; }
+
+    .card {
+      background: var(--card-background); padding: 24px;
+      border-radius: var(--border-radius); box-shadow: var(--box-shadow);
+      border: 1px solid var(--border-color); margin-bottom: 24px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    
+    label { display: block; margin-bottom: 6px; margin-top: 12px; font-weight: 500; font-size: 0.9rem; }
+    input[type="text"], input[type="date"], input[type="number"], textarea, select {
+      width: 100%; padding: 12px; border: 1px solid var(--border-color);
+      border-radius: 6px; font-family: var(--font-family); font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none; border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(11, 116, 222, 0.2);
+    }
+    textarea { resize: vertical; }
+
+    .row { display: flex; gap: 16px; margin-top: 12px; }
+    .row > div { flex: 1; }
+    
+    .btn {
+      padding: 12px 18px; cursor: pointer; border-radius: 6px; border: none;
+      font-weight: 600; font-size: 0.95rem; transition: opacity 0.2s;
+    }
+    .btn:disabled { cursor: not-allowed; opacity: 0.7; }
+    .btn-primary { background: var(--primary-color); color: #fff; }
+    .btn-danger { background: var(--danger-color); color: #fff; }
+    .btn-warning { background: var(--warning-color); color: #fff; }
+    .btn-secondary { background: #e9ecef; color: var(--text-color); border: 1px solid var(--border-color); }
+
+    .items-table, .manage-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .items-table th, .items-table td, .manage-table th, .manage-table td {
+      border: 1px solid var(--border-color); padding: 12px;
+      text-align: left; vertical-align: middle;
+    }
+    .manage-table thead, .items-table thead { background-color: #f8f9fa; }
+    .manage-table th { font-weight: 600; }
+    .manage-table tbody tr:nth-child(even) { background-color: #f8f9fa; }
+    
+    .totals-display {
+      margin-top: 24px; padding: 16px; background-color: #f8f9fa;
+      border-radius: var(--border-radius); display: flex;
+      justify-content: space-around; text-align: center;
+    }
+    .totals-display > div > div:first-child { color: var(--muted-text-color); font-size: 0.9rem; margin-bottom: 4px; }
+    .totals-display > div > div:last-child { font-size: 1.5rem; font-weight: 700; }
+
+    .placeholder { color: var(--muted-text-color); text-align: center; padding: 24px; }
+    
+    .text-danger { color: var(--danger-color) !important; font-weight: 600; }
+    .text-success { color: var(--success-color) !important; font-weight: 600; }
+    .status-paid { 
+      background-color: rgba(56, 142, 60, 0.1); color: var(--success-color); 
+      padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 0.8rem;
+    }
+    
+    #overlay{ display:none; position:fixed; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:9998; }
+    /* --- CÓDIGO MODIFICADO --- */
+#modal {
+  display: none; 
+  position: fixed; 
+  left: 50%; 
+  top: 50%; 
+  transform: translate(-50%, -50%); 
+  width: 92%; 
+  max-width: 2000px;
+
+  /* --- LÍNEAS NUEVAS --- */
+  max-height: 90vh;     /* <-- Altura máxima: 90% de la pantalla */
+  overflow-y: auto;     /* <-- Añade scroll si el contenido es muy largo */
+  /* --- FIN LÍNEAS NUEVAS --- */
+
+  z-index: 9999; 
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  background: var(--card-background); 
+  border-radius: var(--border-radius); 
+  padding: 24px;
+  border: 1px solid var(--border-color);
+}
+    .report-list li {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 12px; border-bottom: 1px solid var(--border-color);
+    }
+    .report-list li:last-child { border-bottom: none; }
+    .report-list .balance-due { color: var(--danger-color); font-weight: 600; }
+    .report-list .balance-paid { color: var(--success-color); }
+  </style>
+</head>
+<body>
+
+<div class="main-container">
+  <header>
+    <h2>Sastrería</h2>
+    <div class="nav-tabs">
+      <button id="btnCreate" class="navbtn active">➕ Crear</button>
+      <button id="btnManage" class="navbtn">📋 Gestionar</button>
+      <button id="btnExpenses" class="navbtn">💰 Gastos</button>
+      <button id="btnReports" class="navbtn">📊 Reportes</button>
+    </div>
+  </header>
+
+  <div id="createSection" class="section active">
+    <div class="card">
+        <div class="row">
+            <div><label>Cliente</label><input id="cliente" type="text" placeholder="Nombre y apellido"></div>
+            <div><label>Teléfono</label><input id="telefono" type="text" placeholder="Ej: 3123456789"></div>
+        </div>
+        <div class="row">
+            <div><label>Fecha/Hora entrega</label><input id="delivery" type="text" placeholder="Ej: Lunes 10:00"></div>
+            <div><label>Cantidad prendas</label><input id="garment_count" type="number" min="0" value="1"></div>
+            <div><label>Abonado</label><input id="paid" type="text" value="0"></div>
+        </div>
+        <label>Notas</label><textarea id="notes" rows="2" placeholder="Observaciones..."></textarea>
+    </div>
+    <div class="card">
+        <h3>Líneas de trabajo</h3>
+        <table class="items-table" id="itemsTable"><thead><tr><th style="width:5%;">#</th><th>Descripción</th><th style="width:20%;">Precio</th><th style="width:5%;"></th></tr></thead><tbody id="itemsBody"></tbody></table>
+        <div style="margin-top:16px;"><button id="addLineBtn" class="btn btn-secondary">+ Agregar línea</button></div>
+        <div class="totals-display">
+            <div><div>Total</div><div id="totalDisplay">$ 0</div></div>
+            <div><div>Saldo Pendiente</div><div id="balanceDisplay">$ 0</div></div>
+        </div>
+    </div>
+    <div class="card">
+        <div style="display:flex; gap:12px;">
+            <button id="saveBtn" class="btn btn-primary">Guardar recibo</button>
+            <button id="clearBtn" class="btn btn-danger">Limpiar Formulario</button>
+        </div>
+        <div id="result" style="margin-top:16px; font-weight:500;"></div>
+    </div>
+  </div>
+
+  <div id="manageSection" class="section">
+    <div class="card">
+        <div style="display:flex; gap:12px; align-items:center;">
+            <input id="q" placeholder="Buscar por código, cliente o teléfono" style="flex:1;">
+            <input id="start" type="date">
+            <input id="end" type="date">
+            <button id="refreshBtn" class="btn btn-primary">Buscar</button>
+        </div>
+    </div>
+    <div class="card">
+        <table class="manage-table" id="listTable">
+            <thead><tr><th>Código</th><th>Cliente</th><th>Teléfono</th><th>Fecha</th><th>Total</th><th>Saldo</th><th>Acciones</th></tr></thead>
+            <tbody id="listBody"><tr><td colspan="7" class="placeholder">Pulsa "Buscar" para cargar recibos.</td></tr></tbody>
+        </table>
+    </div>
+  </div>
+
+  <div id="expensesSection" class="section">
+     <div class="card">
+        <h3>Registrar Gasto</h3>
+        <div class="row">
+            <div><label>Monto del Gasto</label><input id="expenseAmount" type="text" placeholder="Ej: 50000"></div>
+            <div><label>Descripción del Gasto</label><input id="expenseDesc" type="text" placeholder="Ej: Hilo, agujas, luz"></div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:12px;">
+            <button id="saveExpenseBtn" class="btn btn-primary">Guardar gasto</button>
+            <button id="clearExpenseBtn" class="btn btn-danger">Limpiar</button>
+        </div>
+        <div id="expenseResult" style="margin-top:16px;"></div>
+    </div>
+    <div class="card">
+        <h3>Reporte Diario</h3>
+        <div class="row">
+            <div>
+                <label>Seleccionar fecha</label>
+                <select id="summaryDate"></select>
+            </div>
+            <div style="flex: 0 0 auto; align-self: flex-end;">
+                <button id="generateSummaryBtn" class="btn btn-primary">Generar reporte</button>
+            </div>
+        </div>
+        <div id="dailySummary" style="margin-top:20px; display:none;">
+            <h4 id="selectedDate"></h4>
+            <div class="totals-display">
+                <div><div>💰 Ingresos</div><div id="dailyIncome"></div></div>
+                <div><div>💸 Gastos</div><div id="dailyExpenses"></div></div>
+                <div><div>📈 Total Neto</div><div id="dailyTotal"></div></div>
+            </div>
+            <div id="expenseListContainer" style="margin-top:16px;">
+                <h4>Detalle de Gastos</h4>
+                <ul id="expenseList" style="list-style-type: none; padding-left: 0;"></ul>
+            </div>
+        </div>
+        <div id="summaryPlaceholder" class="placeholder">Selecciona una fecha y pulsa "Generar reporte".</div>
+    </div>
+  </div>
+  
+  <div id="reportsSection" class="section">
+    <div class="card">
+      <h4>Resumen Financiero</h4>
+      <div class="row">
+        <div style="flex:1; min-width: 45%;"><p>Ingresos vs Gastos Diarios</p><canvas id="dailyChart"></canvas></div>
+        <div style="flex:1; min-width: 45%;"><p>Tendencia Mensual</p><canvas id="monthlyChart"></canvas></div>
+      </div>
+      <div style="margin-top: 20px;"><p>Tendencia Anual</p><canvas id="yearlyChart"></canvas></div>
+    </div>
+    <div class="row">
+      <div class="card" style="flex:1;">
+        <h4>Recibos Pendientes</h4>
+        <ul id="pendingList" class="report-list"></ul>
+      </div>
+      <div class="card" style="flex:1;">
+        <h4>Recibos Pagados</h4>
+        <ul id="paidList" class="report-list"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay" aria-hidden="true"></div>
+<div id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <h3 id="modalTitle">Editar recibo</h3>
+    <label>Codigo: <span id="m_code"></span></label>
+    <label>Cliente</label><input id="m_cliente" type="text">
+    <label>Teléfono</label><input id="m_telefono" type="text">
+    <div class="row">
+        <div><label>Fecha pedido</label><input id="m_order" type="date"></div>
+        <div><label>Entrega</label><input id="m_delivery" type="text"></div>
+    </div>
+    <div class="row">
+        <div><label>Cantidad prendas</label><input id="m_garment" type="number"></div>
+        <div><label>Pagado</label><input id="m_paid" type="text"></div>
+    </div>
+    <label>Notas</label><textarea id="m_notes" rows="2"></textarea>
+    <h4 style="margin-top:16px;">Líneas</h4>
+    <table id="itemsEditTable" class="items-table"><thead><tr><th>#</th><th>Descripción</th><th>Precio</th><th></th></tr></thead><tbody id="itemsEditBody"></tbody></table>
+    <button id="addItemEditBtn" class="btn btn-secondary">+ Agregar línea</button>
+    <div style="margin-top:24px; display:flex; flex-wrap: wrap; gap:8px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+        <button id="saveEditBtn" class="btn btn-primary">Guardar cambios</button>
+        <button id="deleteBtn" class="btn btn-danger">Eliminar recibo</button>
+        <button id="rollbackBtn" class="btn btn-warning">Revertir Pago</button>
+        <button id="closeModalBtn" class="btn btn-secondary">Cerrar</button>
+        <button id="pdfBtn" class="btn btn-secondary" style="margin-left:auto;">Generar PDF</button>
+    </div>
+    <div id="modalMsg" style="margin-top:16px;"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  
+  /* ---------- Helpers & Formatters ---------- */
+  const parseMoney = (v) => {
+    if (v === null || v === undefined) return 0;
+    let s = String(v).trim().replace(/[^\d,.\-]/g, '');
+    if (s.includes(',') && s.includes('.')) {
+      s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    } else {
+      s = s.replace(',', '.');
+    }
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  };
+  const formatCurrency = (value) => `$ ${Number(value).toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+
+  /* ---------- Create Receipt UI ---------- */
+  const addItemRow = (desc = '', price = '') => {
+    const tbody = document.getElementById('itemsBody');
+    const tr = tbody.insertRow();
+    const idx = tbody.rows.length;
+    tr.innerHTML = `
+      <td style="text-align:center;"><b>${idx}</b></td>
+      <td><input type="text" class="item-desc" placeholder="Ej: Ruedo pantalón" value="${desc}"></td>
+      <td><input type="text" class="item-price" placeholder="0" value="${price}"></td>
+      <td><button class="btn btn-danger removeItemBtn" type="button">-</button></td>
+    `;
+    tr.querySelector('input').addEventListener('input', updateTotals);
+    tr.querySelector('.removeItemBtn').addEventListener('click', () => {
+      tr.remove();
+      Array.from(tbody.rows).forEach((r, i) => r.cells[0].innerHTML = `<b>${i + 1}</b>`);
+      updateTotals();
+    });
+    updateTotals();
+  };
+  
+  const updateTotals = () => {
+    let total = 0;
+    document.querySelectorAll('#itemsBody .item-price').forEach(inp => total += parseMoney(inp.value));
+    const paid = parseMoney(document.getElementById('paid').value);
+    const balance = total - paid;
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    document.getElementById('totalDisplay').textContent = formatCurrency(total);
+    balanceDisplay.textContent = formatCurrency(balance);
+    balanceDisplay.classList.toggle('text-danger', balance > 0);
+  };
+  
+  const clearCreateForm = () => {
+    document.getElementById('cliente').value = '';
+    document.getElementById('telefono').value = '';
+    document.getElementById('delivery').value = '';
+    document.getElementById('garment_count').value = '1';
+    document.getElementById('paid').value = '0';
+    document.getElementById('notes').value = '';
+    document.getElementById('itemsBody').innerHTML = '';
+    document.getElementById('result').textContent = '';
+    addItemRow();
+  };
+
+  /* ---------- Manage Receipts UI ---------- */
+  const loadList = () => {
+    const tbody = document.getElementById('listBody');
+    tbody.innerHTML = `<tr><td colspan="7" class="placeholder">Cargando...</td></tr>`;
+    const params = {
+      q: document.getElementById('q').value,
+      startDate: document.getElementById('start').value,
+      endDate: document.getElementById('end').value
+    };
+    google.script.run
+      .withSuccessHandler(res => {
+        tbody.innerHTML = '';
+        if (res && res.length > 0) {
+          res.forEach(r => {
+            const tr = tbody.insertRow();
+            const balance = Number(r.balance || 0);
+            const isPaid = balance <= 0;
+            tr.innerHTML = `
+              <td><b>${r.code}</b></td>
+              <td>${r.cliente}</td>
+              <td>${r.telefono}</td>
+              <td>${r.order_date}</td>
+              <td>${formatCurrency(r.total)}</td>
+              <td class="${!isPaid ? 'text-danger' : 'text-success'}">${formatCurrency(balance)}</td>
+              <td style="display:flex; gap: 6px; flex-wrap: wrap;">
+                <button class="btn btn-secondary editBtn" data-code="${r.code}">Ver/Editar</button>
+                ${!isPaid ? `<button class="btn btn-primary paidBtn" data-code="${r.code}">Marcar Pagado</button>` : `<span class="status-paid">COMPLETADO</span>`}
+                <button class="btn btn-secondary whatsappBtn" data-phone="${r.telefono}" data-code="${r.code}">WhatsApp</button>
+              </td>
+            `;
+          });
+        } else {
+          tbody.innerHTML = `<tr><td colspan="7" class="placeholder">No se encontraron recibos.</td></tr>`;
+        }
+      })
+      .withFailureHandler(err => { tbody.innerHTML = `<tr><td colspan="7" class="placeholder">Error: ${err.message}</td></tr>`; })
+      .fetchReceiptsClient(params);
+  };
+  
+  /* ---------- Handlers ---------- */
+  function handleSaveReceipt(e){
+    e.preventDefault();
+    const data = {
+      cliente: document.getElementById('cliente').value,
+      telefono: document.getElementById('telefono').value,
+      delivery: document.getElementById('delivery').value,
+      garment_count: Number(document.getElementById('garment_count').value),
+      paid: parseMoney(document.getElementById('paid').value),
+      notes: document.getElementById('notes').value,
+      items: Array.from(document.querySelectorAll('#itemsBody tr')).map(row => ({
+        description: row.querySelector('.item-desc').value,
+        price: parseMoney(row.querySelector('.item-price').value)
+      })).filter(item => item.description || item.price)
+    };
+    document.getElementById('saveBtn').disabled = true;
+    google.script.run
+      .withSuccessHandler(res => {
+        document.getElementById('saveBtn').disabled = false;
+        document.getElementById('result').textContent = res.ok ? `Recibo ${res.code} guardado con éxito.` : 'No se pudo guardar.';
+        if(res.ok) clearCreateForm();
+      })
+      .withFailureHandler(err => {
+        document.getElementById('saveBtn').disabled = false;
+        document.getElementById('result').textContent = `Error: ${err.message}`;
+      })
+      .saveReceiptFromSidebarClient(data);
+  }
+  
+  function handleSaveExpense() {
+    const amount = parseMoney(document.getElementById('expenseAmount').value);
+    const desc = document.getElementById('expenseDesc').value.trim();
+    if (amount <= 0 || !desc) { alert('Monto y descripción son obligatorios.'); return; }
+    document.getElementById('saveExpenseBtn').disabled = true;
+    google.script.run
+      .withSuccessHandler(res => {
+        document.getElementById('saveExpenseBtn').disabled = false;
+        document.getElementById('expenseResult').textContent = res.ok ? 'Gasto guardado.' : 'Error al guardar.';
+        if(res.ok) handleClearExpense();
+      })
+      .withFailureHandler(err => { 
+        document.getElementById('saveExpenseBtn').disabled = false;
+        document.getElementById('expenseResult').textContent = 'Error: ' + err.message;
+      })
+      .recordMovementClient(amount, 'gasto', '', desc, 'gasto');
+  }
+
+  function handleClearExpense() {
+    document.getElementById('expenseAmount').value = '';
+    document.getElementById('expenseDesc').value = '';
+    document.getElementById('expenseResult').textContent = '';
+  }
+
+  function handleGenerateSummary() {
+    const date = document.getElementById('summaryDate').value;
+    if (!date) { alert('Selecciona una fecha'); return; }
+    const btn = document.getElementById('generateSummaryBtn');
+    btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(res => {
+        btn.disabled = false;
+        const summary = res.find(s => s.date === date);
+        document.getElementById('summaryPlaceholder').style.display = 'none';
+        document.getElementById('dailySummary').style.display = 'block';
+        document.getElementById('selectedDate').innerText = 'Resumen para el día: ' + date;
+        const dailyTotalEl = document.getElementById('dailyTotal');
+        if (summary) {
+          const netTotal = summary.total_ingresos - summary.total_gastos;
+          document.getElementById('dailyIncome').textContent = formatCurrency(summary.total_ingresos);
+          document.getElementById('dailyExpenses').textContent = formatCurrency(summary.total_gastos);
+          dailyTotalEl.textContent = formatCurrency(netTotal);
+          dailyTotalEl.className = netTotal < 0 ? 'text-danger' : 'text-success';
+          const expenseList = document.getElementById('expenseList');
+          expenseList.innerHTML = summary.gasto_details.length ? '' : '<li>No se registraron gastos.</li>';
+          summary.gasto_details.forEach(g => {
+             expenseList.innerHTML += `<li style="display:flex; justify-content:space-between; padding: 8px 0; border-bottom: 1px solid #eee;"><span>${g.description}</span><span class="text-danger">${formatCurrency(g.amount)}</span></li>`;
+          });
+        } else {
+          document.getElementById('dailyIncome').textContent = formatCurrency(0);
+          document.getElementById('dailyExpenses').textContent = formatCurrency(0);
+          dailyTotalEl.textContent = formatCurrency(0);
+          dailyTotalEl.className = '';
+          document.getElementById('expenseList').innerHTML = '<li>No se registraron movimientos.</li>';
+        }
+      })
+      .withFailureHandler(err => { btn.disabled = false; alert('Error al generar resumen: ' + err.message); })
+      .getDailySummaryClient(date, date);
+  }
+  
+  // AÑADIR ESTA NUEVA LÓGICA PARA EL MODAL
+  function openModal(code){
+    document.getElementById('overlay').style.display = 'block';
+    document.getElementById('modal').style.display = 'block';
+    document.getElementById('modalTitle').innerText = 'Cargando recibo...';
+    document.getElementById('modalMsg').innerText = '';
+    google.script.run
+      .withSuccessHandler(function(rec){
+        if (!rec) { document.getElementById('modalMsg').innerText = 'Recibo no encontrado.'; return; }
+        document.getElementById('modalTitle').innerText = 'Recibo ' + rec.code;
+        document.getElementById('m_code').innerText = rec.code || '';
+        document.getElementById('m_cliente').value = rec.cliente || '';
+        document.getElementById('m_telefono').value = rec.telefono || '';
+        document.getElementById('m_order').value = rec.order_date || '';
+        document.getElementById('m_delivery').value = rec.delivery || '';
+        document.getElementById('m_garment').value = rec.garment_count || 0;
+        document.getElementById('m_paid').value = (rec.paid !== undefined ? Number(rec.paid).toFixed(2) : '0.00');
+        document.getElementById('m_notes').value = rec.notes || '';
+        var itemsEditBody = document.getElementById('itemsEditBody'); itemsEditBody.innerHTML = '';
+        if (Array.isArray(rec.items) && rec.items.length) {
+          rec.items.forEach(function(item, idx){ addEditItemRow(idx+1, item.description, item.price); });
+        } else { addEditItemRow(1,'',''); }
+      })
+      .withFailureHandler(function(err){ document.getElementById('modalMsg').innerText = 'Error al cargar detalles: ' + err.message; })
+      .fetchReceiptDetailsClient(code);
+  }
+
+  function addEditItemRow(idx, desc, price){
+    var tbody = document.getElementById('itemsEditBody');
+    var tr = tbody.insertRow();
+    tr.innerHTML = `<td>${idx}</td><td><input class="edit-desc" type="text" value="${desc || ''}"></td><td><input class="edit-price" type="text" value="${(price != null ? Number(price).toFixed(2) : '')}"></td><td><button class="btn btn-danger removeItemEditBtn">-</button></td>`;
+    tr.querySelector('.removeItemEditBtn').addEventListener('click', function(){ tr.remove(); reindexTable(tbody); });
+  }
+  function reindexTable(tbody){
+    Array.from(tbody.rows).forEach((row, i) => row.cells[0].innerText = i + 1);
+  }
+
+  function closeModal(){ document.getElementById('overlay').style.display = 'none'; document.getElementById('modal').style.display = 'none'; }
+  function handleSaveEdit(){
+    var data = {
+      code: document.getElementById('m_code').innerText,
+      cliente: document.getElementById('m_cliente').value,
+      telefono: document.getElementById('m_telefono').value,
+      order_date: document.getElementById('m_order').value,
+      delivery: document.getElementById('m_delivery').value,
+      garment_count: Number(document.getElementById('m_garment').value||0),
+      paid: parseMoney(document.getElementById('m_paid').value),
+      notes: document.getElementById('m_notes').value,
+      items: Array.from(document.querySelectorAll('#itemsEditBody tr')).map(row => ({
+        description: row.querySelector('.edit-desc').value,
+        price: parseMoney(row.querySelector('.edit-price').value)
+      })).filter(item => item.description || item.price)
+    };
+    var btn = document.getElementById('saveEditBtn'); btn.disabled = true;
+    google.script.run.withSuccessHandler(function(res){ btn.disabled = false; document.getElementById('modalMsg').innerText = `Recibo ${res.code} actualizado.`; loadList(); }).withFailureHandler(function(err){ btn.disabled = false; document.getElementById('modalMsg').innerText = 'Error: ' + err.message; }).updateReceiptFullClient(data);
+  }
+  function handleDelete(){
+    var code = document.getElementById('m_code').innerText;
+    if (!confirm('¿Seguro que quieres eliminar el recibo ' + code + '? Esta acción no se puede deshacer.')) return;
+    document.getElementById('deleteBtn').disabled = true;
+    google.script.run.withSuccessHandler(function(){ closeModal(); loadList(); }).withFailureHandler(function(err){ document.getElementById('deleteBtn').disabled = false; document.getElementById('modalMsg').innerText = 'Error: ' + err.message; }).deleteReceiptClient(code);
+  }
+  function handleRollback(){
+    var code = document.getElementById('m_code').innerText;
+    if (!confirm('¿Revertir el último pago final de ' + code + '?')) return;
+    var btn = document.getElementById('rollbackBtn'); btn.disabled = true;
+    google.script.run.withSuccessHandler(function(res){ btn.disabled = false; document.getElementById('modalMsg').innerText = res.message || 'Reversión completada'; loadList(); openModal(code); }).withFailureHandler(function(err){ btn.disabled = false; document.getElementById('modalMsg').innerText = 'Error: ' + err.message; }).rollbackPaymentClient(code);
+  }
+  function handlePdf(){
+    var code = document.getElementById('m_code').innerText;
+    document.getElementById('pdfBtn').disabled = true;
+    google.script.run.withSuccessHandler(function(res){ document.getElementById('pdfBtn').disabled = false; if (res.ok) window.open(res.url, '_blank'); }).withFailureHandler(function(err){ document.getElementById('pdfBtn').disabled = false; document.getElementById('modalMsg').innerText = 'Error: ' + err.message; }).generatePublicPdfLink(code);
+  }
+  function markPaid(code){
+    if (!confirm('Marcar recibo ' + code + ' como pagado?')) return;
+    google.script.run.withSuccessHandler(function(res){ if (res.ok) { alert(res.message); loadList(); } else { alert('Error: ' + res.err); } }).withFailureHandler(function(err){ alert('Error: ' + err.message); }).markReceiptAsPaidClient(code);
+  }
+ 
+/**
+ * sendWhatsApp(code, phone, btn)
+ * - code: id/código del recibo usado por generatePublicPdfLink(code)
+ * - phone: número en formato internacional (ej: +57321...)
+ * - btn: opcional, referencia al elemento button (p. ej. this) para deshabilitarlo mientras se procesa
+ */
+window.sendWhatsApp = function(code, phone, btn) {
+  try {
+    if (!phone) {
+      alert('Este cliente no tiene un número de teléfono guardado.');
+      return;
+    }
+
+    if (!confirm('¿Confirmas que quieres enviar el PDF del recibo #' + code + ' por WhatsApp al número ' + phone + '?')) {
+      return;
+    }
+
+    // Si se pasa el botón, deshabilítalo para evitar múltiples clicks
+    var btnEl = btn || null;
+    if (btnEl) btnEl.disabled = true;
+
+    // Aviso opcional al usuario
+    // (puedes quitar el alert si prefieres una UI menos intrusiva)
+    // alert('Generando el enlace del PDF... Por favor, espera un momento.');
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btnEl) btnEl.disabled = false;
+
+        // Validaciones robustas sobre la respuesta esperada
+        if (res && res.ok && res.url) {
+          var message = encodeURIComponent('¡Hola! Adjunto el recibo de tu pedido #' + code + '. Puedes verlo aquí: ' + res.url);
+          // Abrir en pestaña nueva
+          window.open('https://wa.me/' + phone + '?text=' + message, '_blank');
+        } else {
+          // Mostrar información útil para debugging si falla
+          var errInfo = (res && (res.err || res.error || JSON.stringify(res))) || 'Respuesta inesperada del servidor.';
+          alert('No se pudo generar el enlace para el PDF. ' + errInfo);
+          console.error('generatePublicPdfLink -> respuesta inválida:', res);
+        }
+      })
+      .withFailureHandler(function(err) {
+        if (btnEl) btnEl.disabled = false;
+        var msg = (err && err.message) ? err.message : JSON.stringify(err);
+        alert('Error de comunicación al generar el PDF: ' + msg);
+        console.error('google.script.run failure:', err);
+      })
+      // Llama a la función del servidor — debe existir en Code.gs
+      .generatePublicPdfLink(code);
+  } catch (e) {
+    if (btnEl) btnEl.disabled = false;
+    alert('Error inesperado en el cliente: ' + (e && e.message ? e.message : e));
+    console.error('sendWhatsApp error:', e);
+  }
+};
+  /* ---------- Reports ---------- */
+  let myCharts = {};
+  function renderReports() {
+    google.script.run
+      .withSuccessHandler(data => {
+        document.getElementById('pendingList').innerHTML = data.pending.length ? data.pending.map(r => `<li><span><b>${r.code}</b> ${r.cliente}</span><span class="balance-due">${formatCurrency(r.balance)}</span></li>`).join('') : '<li>No hay recibos pendientes.</li>';
+        document.getElementById('paidList').innerHTML = data.paid.length ? data.paid.map(r => `<li><span><b>${r.code}</b> ${r.cliente}</span><span class="balance-paid">✅ Pagado</span></li>`).join('') : '<li>No hay recibos pagados.</li>';
+        
+        ['dailyChart', 'monthlyChart', 'yearlyChart'].forEach(id => { if (myCharts[id]) myCharts[id].destroy(); });
+        
+        myCharts.dailyChart = new Chart(document.getElementById('dailyChart'), { type: 'bar', data: { labels: data.daily.map(d => d.date), datasets: [{ label: 'Ingresos', data: data.daily.map(d => d.ingresos), backgroundColor: 'rgba(11, 116, 222, 0.7)' }, { label: 'Gastos', data: data.daily.map(d => d.gastos), backgroundColor: 'rgba(229, 57, 53, 0.7)' }] }, options: { responsive: true } });
+        myCharts.monthlyChart = new Chart(document.getElementById('monthlyChart'), { type: 'line', data: { labels: data.monthly.map(m => m.date), datasets: [{ label: 'Ingresos', data: data.monthly.map(m => m.ingresos), borderColor: 'rgba(11, 116, 222, 1)', tension: 0.1 }, { label: 'Gastos', data: data.monthly.map(m => m.gastos), borderColor: 'rgba(229, 57, 53, 1)', tension: 0.1 }] }, options: { responsive: true } });
+        myCharts.yearlyChart = new Chart(document.getElementById('yearlyChart'), { type: 'bar', data: { labels: data.yearly.map(y => y.date), datasets: [{ label: 'Ingresos', data: data.yearly.map(y => y.ingresos), backgroundColor: 'rgba(11, 116, 222, 0.7)' }, { label: 'Gastos', data: data.yearly.map(y => y.gastos), backgroundColor: 'rgba(229, 57, 53, 0.7)' }] }, options: { responsive: true } });
+      })
+      .withFailureHandler(err => console.error('Error rendering reports:', err))
+      .getFinancialReportClient();
+  }
+  
+  /* ---------- Initializer ---------- */
+  document.addEventListener('DOMContentLoaded', () => {
+    addItemRow();
+    document.querySelectorAll('.navbtn').forEach(btn => btn.addEventListener('click', function() {
+      document.querySelectorAll('.navbtn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      this.classList.add('active');
+      const targetId = this.id.replace('btn', '').toLowerCase() + 'Section';
+      document.getElementById(targetId).classList.add('active');
+      if (targetId === 'reportsSection') renderReports();
+      if (targetId === 'manageSection') loadList();
+    }));
+    
+    // Add event listeners
+    document.getElementById('paid').addEventListener('input', updateTotals);
+    document.getElementById('clearBtn').addEventListener('click', clearCreateForm);
+    document.getElementById('saveBtn').addEventListener('click', handleSaveReceipt);
+    document.getElementById('refreshBtn').addEventListener('click', loadList);
+    document.getElementById('saveExpenseBtn').addEventListener('click', handleSaveExpense);
+    document.getElementById('clearExpenseBtn').addEventListener('click', handleClearExpense);
+    document.getElementById('generateSummaryBtn').addEventListener('click', handleGenerateSummary);
+    document.getElementById('listTable').addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const code = btn.dataset.code;
+      if (btn.classList.contains('editBtn')) openModal(code);
+      if (btn.classList.contains('paidBtn')) markPaid(code);
+      if (btn.classList.contains('whatsappBtn')) sendWhatsApp(code, btn.dataset.phone);
+    });
+    // Modal listeners
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('saveEditBtn').addEventListener('click', handleSaveEdit);
+    document.getElementById('deleteBtn').addEventListener('click', handleDelete);
+    document.getElementById('rollbackBtn').addEventListener('click', handleRollback);
+    document.getElementById('pdfBtn').addEventListener('click', handlePdf);
+    document.getElementById('addItemEditBtn').addEventListener('click', () => addEditItemRow(document.getElementById('itemsEditBody').rows.length + 1));
+    
+    google.script.run.withSuccessHandler(dates => {
+      const select = document.getElementById('summaryDate');
+      select.innerHTML = '<option value="">-- Selecciona una fecha --</option>';
+      dates.forEach(dt => select.innerHTML += `<option value="${dt}">${dt}</option>`);
+    }).getUniqueMovementDatesClient();
+  });
+})();
+</script>
+</body>
+</html>
